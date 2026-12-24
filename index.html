@@ -72,6 +72,28 @@ li{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);
 li strong{font-size:19px;font-weight:600;flex:1}li time{color:var(--mut)}
 li.neg strong{color:var(--bad)}
 #none{color:var(--mut);padding-block:10px}
+#food{margin-top:18px}#food[hidden],#fp[hidden],#fq[hidden],#nudge[hidden],#w-ch[hidden],#w-plan[hidden]{display:none}
+#food .seg button{min-height:38px;font-size:15px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}#chips:empty{margin-block:0 10px}
+#chips button{background:var(--soft);font-weight:500;text-align:start;max-width:100%}
+#chips span,#sug span{color:var(--mut);margin-inline-start:8px;font-weight:400}
+#sug button{display:flex;justify-content:space-between;width:100%;text-align:start;border-bottom:1px solid var(--line);border-radius:0;align-items:center}
+#fp .two{align-items:end;margin-block:4px 10px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;height:52px}
+.step button{width:52px;height:52px;font-size:24px;padding:0}
+#fa,#w-add,#w-done{background:var(--brand);color:var(--onb);font-weight:600;height:52px}#fa,#w-done{width:100%}#w-add{padding:0 24px;flex:none}
+.minus #fa{background:var(--bad);color:var(--bg)}
+#nudge{padding-block:0 14px}#nudge p{flex:1}#n-go{font-weight:600;color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.tg{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer}.tg span{flex:1}
+.tg input{appearance:none;width:48px;height:28px;border:0;border-radius:14px;padding:0;background:var(--mut);position:relative;flex:none;cursor:pointer}
+.tg input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);transition:inset-inline-start .15s}
+.tg input:checked{background:var(--brand)}.tg input:checked::after{inset-inline-start:23px}
+#tgs{margin-block:4px 16px}
+.wf{display:flex;gap:8px;margin-block:10px}
+#w-svg{display:block;width:100%;height:150px;touch-action:pan-y}#w-svg text{font-size:13px;fill:var(--mut)}
+#w-r{text-align:center;font-weight:500}
+#w-list{max-height:190px;overflow-y:auto;margin-bottom:14px}
+#w-plan button{border:1.5px solid var(--brand);color:var(--brand);font-weight:600;width:100%;margin-block:8px 14px}
 #save{padding-block:12px 90px}
 #toast{position:fixed;bottom:16px;inset-inline:16px;max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between}
 #toast[hidden]{display:none}#toast button{font-weight:600;text-decoration:underline;text-underline-offset:4px}
@@ -92,7 +114,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header id="hero"><div id="fill"></div><div class="in">
-<div class="row"><h1 id="date"></h1><button class="ic" id="cog" aria-label="הגדרות יעדים וכפתורים"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+<div class="row"><h1 id="date"></h1><div style="display:flex"><button class="ic" id="wbtn" aria-label="מעקב משקל"><svg viewBox="0 0 24 24"><path d="M4 5v15h16M8 14l4-4 3 3 5-6"/></svg></button><button class="ic" id="cog" aria-label="הגדרות יעדים וכפתורים"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></div>
 <div id="tot" class="n">0</div><p id="of"></p>
 <div class="row"><p id="left"></p><div class="seg" style="flex:none" role="group" aria-label="מטרה"><button id="m-cut">חיטוב</button><button id="m-bulk">מסה</button></div></div>
 </div></header>
@@ -101,7 +123,16 @@ select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--
 <div class="seg" role="group" aria-label="פעולה"><button id="plus">הוספה</button><button id="minus">הורדה</button></div>
 <div id="quick"></div>
 <div id="f"><input id="man" inputmode="numeric" autocomplete="off" maxlength="5" enterkeyhint="done" placeholder="כמות אחרת" aria-label="כמות קלוריות ידנית"><button id="go" type="button">הוסף</button></div>
+<div id="food" hidden>
+<div class="seg" role="group" aria-label="המאכלים שלי" id="fseg"><button id="f-last">אחרונים</button><button id="f-top">נפוצים</button></div>
+<div id="chips"></div>
+<input id="fq" autocomplete="off" maxlength="40" enterkeyhint="next" placeholder="שם מאכל או מנה" aria-label="שם מאכל או מנה"><div id="sug"></div>
+<div id="fp" hidden><div class="row"><strong id="fn"></strong><button class="ic" id="fx" aria-label="ביטול בחירת מאכל"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="two"><label>קלוריות למנה<input id="fk" inputmode="numeric" maxlength="5" autocomplete="off"></label><div>כמה מנות<div class="step"><button id="f-more" aria-label="עוד חצי מנה">+</button><strong class="n" id="fc" role="status"></strong><button id="f-less" aria-label="פחות חצי מנה">−</button></div></div></div>
+<button id="fa"></button></div>
+</div>
 </section>
+<div class="in row" id="nudge" hidden><p>עבר שבוע. כדאי לעדכן משקל ויעדים.</p><button id="n-go">עדכון</button><button class="ic" id="n-x" aria-label="לא השבוע"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <section class="wk"><div class="in">
 <div class="row"><button class="ic" id="prev" aria-label="שבוע קודם"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><h2 id="wt"></h2><button class="ic" id="next" aria-label="שבוע הבא"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button></div>
 <div id="bars"></div>
@@ -113,14 +144,22 @@ select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--
 </main>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="undo">ביטול</button></div>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">יעד יומי בקלוריות</h2>
-<div class="two"><label>חיטוב<input id="t-cut" inputmode="numeric" maxlength="5"></label><label>מסה<input id="t-bulk" inputmode="numeric" maxlength="5"></label></div>
+<small>שינוי חל מהיום. ימים שעברו נשארים עם היעד שהיה להם.</small><div class="two"><label>חיטוב<input id="t-cut" inputmode="numeric" maxlength="5"></label><label>מסה<input id="t-bulk" inputmode="numeric" maxlength="5"></label></div>
 <details id="calc"><summary>חישוב יעד לפי נתוני גוף</summary>
 <div class="seg" role="group" aria-label="מין"><button id="b-m">גבר</button><button id="b-f">אישה</button></div>
 <div class="two"><label>משקל (ק״ג)<input id="b-w" inputmode="decimal" maxlength="5" autocomplete="off"></label><label>גובה (ס״מ)<input id="b-h" inputmode="numeric" maxlength="3" autocomplete="off"></label>
 <label>גיל<input id="b-a" inputmode="numeric" maxlength="3" autocomplete="off"></label><label>אימונים בשבוע<select id="b-p"><option value="1.2">כמעט בלי</option><option value="1.375">1 עד 3</option><option value="1.55" selected>3 עד 5</option><option value="1.725">6 עד 7</option><option value="1.9">וגם עבודה פיזית</option></select></label></div>
 <p id="b-out" role="status"></p><small>הערכה לפי נוסחת Mifflin-St Jeor: חיטוב 20% מתחת לתחזוקה, מסה 10% מעליה. זו נקודת התחלה, לא ייעוץ רפואי. כדאי לעקוב אחרי המשקל שבועיים־שלושה ולכוון.</small>
 <button id="b-use" hidden>הגדרה כיעדים שלי</button></details>
-<h2>כפתורים מהירים</h2><small>כמות שחוזרת 3 פעמים ב־30 יום (בקירוב של 5%) מחליפה לבד את הכפתור הכי פחות שימושי. כפתור שהגדרתם כאן ידנית לא יוחלף.</small><div id="qs"></div><h2>גיבוי לקובץ</h2><small>הקובץ כולל את כל הרישומים, היעדים ונתוני הגוף. שחזור מוסיף מהקובץ את מה שחסר ולא מוחק כלום.</small><div class="two bk"><button id="b-save">שמירת גיבוי</button><button id="b-load">שחזור מקובץ</button></div><input type="file" id="b-file" hidden aria-label="קובץ גיבוי"><p id="b-msg" role="status"></p><button id="done">סיום</button></dialog>
+<h2>כפתורים מהירים</h2><small>כמות שחוזרת 3 פעמים ב־30 יום (בקירוב של 5%) מחליפה לבד את הכפתור הכי פחות שימושי. כפתור שהגדרתם כאן ידנית לא יוחלף.</small><div id="qs"></div>
+<div id="tgs"><label class="tg"><span>הזנה לפי מאכלים</span><input type="checkbox" id="b-food"></label><label class="tg"><span>תזכורת שבועית לעדכון</span><input type="checkbox" id="b-rem"></label></div><h2>גיבוי לקובץ</h2><small>הקובץ כולל את כל הרישומים, המשקל, היעדים ונתוני הגוף. שחזור מוסיף מהקובץ את מה שחסר ולא מוחק כלום.</small><div class="two bk"><button id="b-save">שמירת גיבוי</button><button id="b-load">שחזור מקובץ</button></div><input type="file" id="b-file" hidden aria-label="קובץ גיבוי"><p id="b-msg" role="status"></p><button id="done">סיום</button></dialog>
+<dialog id="wd" aria-labelledby="w-t"><h2 id="w-t">מעקב משקל</h2>
+<div class="wf"><input id="w-in" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="משקל היום בק״ג" aria-label="משקל היום בקילוגרמים"><button id="w-add">שמירה</button></div>
+<p id="w-msg" role="status"></p>
+<div id="w-plan" hidden><p id="w-pt"></p><button id="w-use"></button></div>
+<dl><div><dt>נוכחי</dt><dd class="n" id="w-now"></dd></div><div><dt>מהקודמת</dt><dd class="n" id="w-prev"></dd></div><div><dt>מההתחלה</dt><dd class="n" id="w-all"></dd></div></dl>
+<div id="w-ch"><svg id="w-svg" role="img" aria-label="גרף התקדמות המשקל"></svg><p id="w-r"></p></div>
+<ul id="w-list"></ul><button id="w-done">סיום</button></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='kcal-v1',nf=x=>Math.abs(x).toLocaleString('en-US'),sg=x=>(x<0?'−':x>0?'+':'')+nf(x);
@@ -135,11 +174,17 @@ const mergeE=o=>{for(const[i,v]of Object.entries(o||{})){if(!v||typeof v.d!='str
 const takeS=o=>{if(o&&o.u>S.s.u)S.s=JSON.parse(JSON.stringify({...S.s,...o}))};
 const read=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(o){mergeE(o.e);takeS(o.s)}}catch{}};
 const store=()=>{read();try{localStorage.setItem(KEY,JSON.stringify(S));localOk=true}catch{localOk=false}};
-const day=()=>sel||today(),of=d=>Object.entries(S.e).filter(([,v])=>v.d===d&&!v.x).sort((a,b)=>b[1].t-a[1].t),sum=d=>of(d).reduce((a,[,v])=>a+v.k,0);
+const day=()=>sel||today(),of=d=>Object.entries(S.e).filter(([,v])=>v.d===d&&!v.x&&!v.w).sort((a,b)=>b[1].t-a[1].t),sum=d=>of(d).reduce((a,[,v])=>a+v.k,0);
+// hist: the goal in force from each date on. B marks "since the beginning".
+const B='2000-01-01',before=n=>Object.values(S.e).some(v=>v.d<n&&iso(new Date(v.t))<n);
+// Diaries whose first recorded goal change came after days already logged: those days had the defaults.
+const fixH=()=>{const h=S.s.hist[0];if(h&&h.d!==B&&before(h.d))S.s.hist.unshift({d:B,mode:'cut',kcal:2000})};
 const goal=d=>{const h=S.s.hist;let g=h[0];for(const x of h)if(x.d<=d)g=x;return g||{mode:S.s.mode,kcal:S.s[S.s.mode]}};
 const press=(i,b)=>$(i).setAttribute('aria-pressed',b);
 
 function draw(){
+ fixH();drawFood();
+ $('nudge').hidden=!due();
  const d=day(),now=today(),T=sum(d),g=goal(d),r=g.kcal-T,cut=g.mode==='cut';
  const nm=at(d).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
  $('date').textContent=(d===now?'היום, ':'')+nm;
@@ -161,9 +206,9 @@ function draw(){
  $('wb').textContent=D.length?sg(D.reduce((a,w)=>a+w.t-w.g.kcal,0)):'–';
  const L=of(d);$('lt').textContent=d===now?'הרישומים של היום':'רישומים, '+nm;$('none').hidden=L.length>0;
  $('list').replaceChildren(...L.map(([i,v])=>{const l=document.createElement('li');if(v.k<0)l.className='neg';
-  l.innerHTML='<strong><span class="n"></span></strong><time></time><button class="ic" aria-label="מחיקת הרישום"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-  l.querySelector('.n').textContent=sg(v.k);const t=new Date(v.t);l.querySelector('time').textContent=p2(t.getHours())+':'+p2(t.getMinutes());
-  l.querySelector('button').onclick=()=>{S.e[i].x=1;const c={d:v.d,k:v.k,t:v.t};done(sg(v.k)+' נמחק',()=>{S.e[uid()]=c})};return l}));
+  l.innerHTML='<strong><span class="n"></span><small></small></strong><time></time><button class="ic" aria-label="מחיקת הרישום"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  l.querySelector('.n').textContent=sg(v.k);l.querySelector('small').textContent=v.n?v.n+(v.q!==1?' ×'+v.q:''):'';const t=new Date(v.t);l.querySelector('time').textContent=p2(t.getHours())+':'+p2(t.getMinutes());
+  l.querySelector('button').onclick=()=>{const c={...v};S.e[i].x=1;done(sg(v.k)+' נמחק',()=>{S.e[uid()]=c})};return l}));
  status();
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -173,7 +218,7 @@ function done(m,u){save();toast(m,u)}
 // An amount entered 3+ times in 30 days (within 5%) that no button covers takes the place of the least used button.
 // Buttons the person typed in settings are never replaced, and an automatic one they removed does not return.
 function learn(k){
- const {quick,auto,no}=S.s,since=shift(today(),-30),ks=Object.values(S.e).filter(v=>!v.x&&v.k>0&&v.d>=since).map(v=>v.k),
+ const {quick,auto,no}=S.s,since=shift(today(),-30),ks=Object.values(S.e).filter(v=>!v.x&&!v.n&&v.k>0&&v.d>=since).map(v=>v.k),
   covered=x=>quick.some(q=>near(x,q)),blocked=x=>no.some(q=>near(x,q));
  if(covered(k))return;
  const cnt=x=>ks.filter(y=>y===x).length;
@@ -188,18 +233,21 @@ function learn(k){
  setS({quick:quick.map(q=>q===old?val:q),auto:[...auto.filter(q=>q!==old),val]});
  return{val,old,back:()=>setS(was)};
 }
-function add(k){
+function add(k,food){
  if(!k)return toast('יש להזין מספר');
  const d=day();
  if(neg){k=-Math.min(k,Math.max(0,sum(d)));if(!k){neg=false;draw();return toast('אין קלוריות להוריד ביום הזה')}}
- const i=uid();S.e[i]={d,k,t:Date.now()};neg=false;try{navigator.vibrate?.(12)}catch{}
- const L=k>0&&learn(k);
+ const i=uid();S.e[i]={d,k,t:Date.now(),...food};neg=false;try{navigator.vibrate?.(12)}catch{}
+ const L=!food&&k>0&&learn(k);
  done(L?'נוספו '+nf(k)+'. כפתור '+nf(L.val)+' החליף את '+nf(L.old):k>0?'נוספו '+nf(k)+' קלוריות':'הורדו '+nf(k)+' קלוריות',()=>{S.e[i].x=1;L&&L.back()});
 }
 function setS(o){
- Object.assign(S.s,o,{u:Date.now()});const n=today(),h={d:n,mode:S.s.mode,kcal:S.s[S.s.mode]};
- S.s.hist=[...S.s.hist.filter(x=>x.d<n),h];save();
+ const n=today(),old={mode:S.s.mode,kcal:S.s[S.s.mode]};fixH();Object.assign(S.s,o,{u:Date.now()});
+ const h={d:n,mode:S.s.mode,kcal:S.s[S.s.mode]};
+ if(h.mode!==old.mode||h.kcal!==old.kcal){const p=S.s.hist.length||!before(n)?S.s.hist:[{d:B,...old}];S.s.hist=[...p.filter(x=>x.d<n),h]}
+ save();
 }
+const setMode=mode=>{setS({mode});if(sel)toast('השינוי חל מהיום והלאה')};
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)add(+b.dataset.k)};
 $('bars').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d===today()?null:b.dataset.d;draw()}};
 // No <form>: a sandboxed frame can block submitting, and then the button does nothing.
@@ -208,32 +256,183 @@ $('go').onclick=manual;$('go').onmousedown=e=>e.preventDefault(); // keeps the p
 $('man').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();manual()}};
 $('man').onfocus=()=>{$('toast').hidden=true}; // above an open keyboard the message would cover the button
 $('plus').onclick=()=>{neg=false;draw()};$('minus').onclick=()=>{neg=!neg;draw()};
-$('m-cut').onclick=()=>setS({mode:'cut'});$('m-bulk').onclick=()=>setS({mode:'bulk'});
+$('m-cut').onclick=()=>setMode('cut');$('m-bulk').onclick=()=>setMode('bulk');
 $('undo').onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;if(u){u();save()}};
 const go=n=>{const x=shift(day(),n);sel=x>=today()?null:x;draw()};$('prev').onclick=()=>go(-7);$('next').onclick=()=>go(7);
-$('cog').onclick=()=>{$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;
- $('qs').innerHTML=S.s.quick.map((q,i)=>`<input id="q${i}" inputmode="numeric" maxlength="4" value="${+q}" aria-label="כפתור מהיר ${i+1}">`).join('');$('b-msg').textContent='';$('dlg').showModal();$('done').focus()};
+const fill=()=>{$('b-food').checked=!!S.s.food;$('b-rem').checked=S.s.rem!==false;$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;
+ $('qs').innerHTML=S.s.quick.map((q,i)=>`<input id="q${i}" inputmode="numeric" maxlength="4" value="${+q}" aria-label="כפתור מהיר ${i+1}">`).join('')};
+$('cog').onclick=()=>{fill();$('b-msg').textContent='';$('dlg').showModal();$('done').focus()};
+$('b-food').onchange=e=>setS({food:e.target.checked});$('b-rem').onchange=e=>setS({rem:e.target.checked});
 // Target calculator, folded inside settings.
 let sex='',plan=null;
+const dec=x=>Math.round(parseFloat(String(x).replace(',','.'))*10)/10||0;
+function compute(o){
+ const w=dec(o.w),h=num(o.h),a=num(o.a),r=x=>Math.round(x/50)*50;
+ if(!o.sex||!w||!h||!a)return{m:'מלאו את כל השדות כדי לקבל יעד.'};
+ if(a<18)return{m:'החישוב מתאים מגיל 18 ומעלה.'};
+ if(a>100||w<30||w>300||h<120||h>230)return{m:'כדאי לבדוק את המספרים: אחד מהם מחוץ לטווח.'};
+ const keep=(10*w+6.25*h-5*a+(o.sex==='m'?5:-161))*o.p,thin=w/(h/100)**2<18.5,plan={bulk:r(keep*1.1)};
+ if(!thin)plan.cut=Math.max(o.sex==='m'?1500:1200,r(keep*.8));
+ return{plan,m:'תחזוקה: '+nf(r(keep))+'. '+(thin?'':'חיטוב: '+nf(plan.cut)+'. ')+'מסה: '+nf(plan.bulk)+'.'+(thin?' המשקל נמוך ביחס לגובה, ולכן אין הצעה לחיטוב.':'')};
+}
+const form=()=>{const o={sex};for(const k of'whap')o[k]=$('b-'+k).value;return o};
 function calc(){
- press('b-m',sex==='m');press('b-f',sex==='f');plan=null;
- const w=parseFloat($('b-w').value.replace(',','.')),h=num($('b-h').value),a=num($('b-a').value),r=x=>Math.round(x/50)*50;let m='';
- if(!sex||!w||!h||!a)m='מלאו את כל השדות כדי לקבל יעד.';
- else if(a<18)m='החישוב מתאים מגיל 18 ומעלה.';
- else if(a>100||w<30||w>300||h<120||h>230)m='כדאי לבדוק את המספרים: אחד מהם מחוץ לטווח.';
- else{const keep=(10*w+6.25*h-5*a+(sex==='m'?5:-161))*$('b-p').value,thin=w/(h/100)**2<18.5;
-  plan={bulk:r(keep*1.1)};if(!thin)plan.cut=Math.max(sex==='m'?1500:1200,r(keep*.8));
-  m='תחזוקה: '+nf(r(keep))+'. '+(thin?'':'חיטוב: '+nf(plan.cut)+'. ')+'מסה: '+nf(plan.bulk)+'.'+(thin?' המשקל נמוך ביחס לגובה, ולכן אין הצעה לחיטוב.':'')}
- $('b-out').textContent=m;$('b-use').hidden=!plan;$('b-use').textContent='הגדרה כיעדים שלי';
+ press('b-m',sex==='m');press('b-f',sex==='f');const c=compute(form());plan=c.plan;
+ $('b-out').textContent=c.m;$('b-use').hidden=!plan;$('b-use').textContent='הגדרה כיעדים שלי';
 }
 $('b-m').onclick=()=>{sex='m';calc()};$('b-f').onclick=()=>{sex='f';calc()};$('calc').oninput=calc;
-$('calc').ontoggle=()=>{const b=S.s.body;if(b&&!$('b-w').value){sex=b.sex;for(const k of'whap')$('b-'+k).value=b[k]}calc()};
-$('b-use').onclick=()=>{if(!plan)return;const body={sex};for(const k of'whap')body[k]=$('b-'+k).value;
- setS({...plan,body});$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;$('b-use').textContent='היעדים עודכנו'};
+$('calc').ontoggle=()=>{const b=S.s.body,w=weights().at(-1);if(b&&!$('b-h').value){sex=b.sex;for(const k of'hap')$('b-'+k).value=b[k]}
+ if(!$('b-w').value)$('b-w').value=w?w.w:b?b.w:'';calc()};
+$('b-use').onclick=()=>{if(!plan)return;const body=form(),w=dec(body.w);if(weights().at(-1)?.w!==w)logW(w);
+ setS({...plan,body,chk:today()});$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;$('b-use').textContent='היעדים עודכנו'};
 $('dlg').onchange=e=>{const t=e.target,v=num(t.value);if(t.id[0]==='b')return;
- if(t.id[0]==='t'){const m=t.id.slice(2);if(v>=500)setS({[m]:v});else{t.value=S.s[m];}}
+ if(t.id[0]==='t'){const m=t.id.slice(2);if(v>=500)setS({[m]:v,chk:today()});else{t.value=S.s[m];}}
  else{const i=+t.id.slice(1),q=[...S.s.quick];if(v&&v!==q[i]){const o=q[i],a=S.s.auto.includes(o);q[i]=v;setS({quick:q,auto:S.s.auto.filter(x=>x!==o&&x!==v),no:[...S.s.no.filter(x=>!near(x,v)),...(a?[o]:[])]})}else t.value=q[i]}};
 $('done').onclick=()=>$('dlg').close();
+
+// Weight: kept among the entries as {d,w,k:0,t}, one a day, so saving, merging and backup cover it too.
+const weights=()=>Object.entries(S.e).filter(([,v])=>!v.x&&v.w>0).map(([i,v])=>({...v,i})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t).filter((v,i,A)=>A[i+1]?.d!==v.d);
+function logW(w){const d=today();for(const v of Object.values(S.e))if(v.w&&v.d===d)v.x=1;S.e[uid()]={d,k:0,w,t:Date.now()}}
+// The weekly nudge counts from the last weighing, goal change or dismissal, else from the first day of use.
+function due(){if(S.s.rem===false)return false;const t=Object.values(S.e).map(v=>v.t);if(!t.length)return false;
+ const first=iso(new Date(t.reduce((a,b)=>Math.min(a,b)))),c=S.s.chk||'';return today()>=shift(c>first?c:first,7)}
+const kg=x=>x.toFixed(1).replace(/\.0$/,''),dk=x=>{const r=Math.round(x*10)/10;return(r<0?'−':r>0?'+':'')+kg(Math.abs(r))},dm=d=>at(d).getDate()+'.'+(at(d).getMonth()+1);
+let wplan=null,pts=[];
+function drawW(){
+ const A=weights(),L=A.at(-1);
+ $('w-now').textContent=L?kg(L.w):'–';$('w-prev').textContent=A.length>1?dk(L.w-A.at(-2).w):'–';$('w-all').textContent=A.length>1?dk(L.w-A[0].w):'–';
+ $('w-list').replaceChildren(...A.slice().reverse().map(v=>{const l=document.createElement('li');
+  l.innerHTML='<strong><span class="n"></span></strong><time></time><button class="ic" aria-label="מחיקת השקילה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  l.querySelector('.n').textContent=kg(v.w);l.querySelector('time').textContent=at(v.d).toLocaleDateString('he-IL',{day:'numeric',month:'long'});
+  l.querySelector('button').onclick=()=>{S.e[v.i].x=1;save();wplan=null;$('w-msg').textContent='השקילה נמחקה.';drawW()};return l}));
+ $('w-plan').hidden=!wplan;
+ $('w-ch').hidden=A.length<2;if(A.length<2)return;
+ const W=$('w-svg').clientWidth,H=150,lo0=Math.min(...A.map(v=>v.w)),hi0=Math.max(...A.map(v=>v.w)),st=[1,2,5,10,20,50].find(x=>(hi0-lo0)/x<=3)||100,
+  lo=Math.floor(lo0/st)*st,hi=Math.max(lo+st,Math.ceil(hi0/st)*st),t0=+at(A[0].d),t1=+at(L.d);
+ // Time runs left to right here: the other way round, losing weight looks like a climb.
+ const X=d=>42+(at(d)-t0)/(t1-t0)*(W-50),Y=w=>10+(hi-w)/(hi-lo)*(H-40);
+ pts=A.map(v=>({x:X(v.d),y:Y(v.w),v}));let g='';
+ for(let y=lo;y<=hi;y+=st)g+=`<path d="M30 ${Y(y)}H${W}" stroke="var(--line)"/><text x="0" y="${Y(y)+4}" direction="ltr">${y}</text>`;
+ $('w-svg').innerHTML=g+`<path d="M${pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round"/><path id="w-x" stroke="var(--mut)" stroke-dasharray="3 3"/><circle id="w-o" r="5" fill="var(--brand)" stroke="var(--bg)" stroke-width="2"/>`+
+  `<text x="${W}" y="${H-4}" text-anchor="end" direction="ltr">${dm(L.d)}</text><text x="30" y="${H-4}" direction="ltr">${dm(A[0].d)}</text>`;
+ point(pts.at(-1));
+}
+const point=p=>{$('w-x').setAttribute('d',`M${p.x} 10V120`);$('w-o').setAttribute('cx',p.x);$('w-o').setAttribute('cy',p.y);$('w-r').textContent=dm(p.v.d)+': '+kg(p.v.w)+' ק״ג'};
+$('w-svg').onpointermove=$('w-svg').onpointerdown=e=>{const x=e.clientX-$('w-svg').getBoundingClientRect().left;point(pts.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a))};
+const openW=()=>{wplan=null;$('w-msg').textContent='';$('w-in').value='';$('wd').showModal();drawW();$('w-done').focus()};
+$('wbtn').onclick=$('n-go').onclick=openW;$('n-x').onclick=()=>setS({chk:today()});
+function saveW(){
+ const w=dec($('w-in').value);if(w<30||w>300)return void($('w-msg').textContent='יש להזין משקל בין 30 ל־300 ק״ג.');
+ $('w-in').value='';$('w-in').blur();logW(w);const b=S.s.body,o={chk:today()};if(b)o.body={...b,w};setS(o);
+ const c=b?compute(o.body):{};wplan=c.plan||{};
+ $('w-msg').textContent='נשמר: '+kg(w)+' ק״ג.';$('w-pt').textContent=c.m||'אפשר גם לחשב יעדים לפי המשקל.';$('w-use').textContent=c.plan?'עדכון היעדים מהיום':'לחישוב יעדים';drawW();
+}
+$('w-add').onclick=saveW;$('w-add').onmousedown=e=>e.preventDefault();$('w-in').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveW()}};
+$('w-use').onclick=()=>{if(wplan?.bulk){setS({...wplan,chk:today()});wplan=null;$('w-msg').textContent='היעדים עודכנו מהיום. ימים שעברו לא השתנו.';drawW()}
+ else{$('wd').close();$('cog').onclick();$('b-w').value='';$('calc').open=true;$('calc').ontoggle()}};
+$('w-done').onclick=()=>$('wd').close();$('wd').onclick=e=>{if(e.target===$('wd'))$('wd').close()};
+
+// Foods (off by default). The person's own foods are read back from their entries; FOODS is a starter list of approximate values.
+const FOODS=`ביצה (יחידה)|75
+חביתה משתי ביצים|190
+שקשוקה (מנה)|300
+לחם (פרוסה)|80
+פיתה|260
+לחמנייה|200
+קרואסון|270
+אורז מבושל (כוס)|205
+פסטה מבושלת (כוס)|220
+קוסקוס (כוס)|175
+קינואה מבושלת (כוס)|220
+בורגול מבושל (כוס)|150
+תפוח אדמה בינוני|160
+בטטה בינונית|110
+צ'יפס (מנה)|365
+חזה עוף (100 גרם)|165
+פרגית (100 גרם)|200
+שניצל (יחידה)|300
+סטייק (100 גרם)|250
+המבורגר בלחמנייה|500
+נקניקייה|150
+סלמון (100 גרם)|205
+טונה במים (קופסה)|130
+סושי (8 יחידות)|300
+חומוס (כף)|40
+טחינה מוכנה (כף)|45
+טחינה גולמית (כף)|90
+פלאפל (כדור)|60
+פלאפל בפיתה|550
+שווארמה בפיתה|650
+פיצה (משולש)|285
+אבוקדו (חצי)|160
+שמן זית (כף)|120
+סלט ירקות בלי שמן|50
+מרק ירקות (צלחת)|100
+עדשים מבושלות (כוס)|230
+קוטג' 5% (חצי גביע)|120
+גבינה לבנה 5% (כף)|30
+גבינה צהובה (פרוסה)|100
+יוגורט 3% (גביע)|120
+חלב 3% (כוס)|145
+שיבולת שועל (חצי כוס)|150
+גרנולה (חצי כוס)|230
+קורנפלקס (כוס)|110
+בננה|105
+תפוח|95
+תפוז|65
+ענבים (כוס)|105
+אבטיח (פרוסה)|85
+תמר מג'הול|65
+תות (כוס)|50
+מלפפון|15
+עגבנייה|20
+גזר|25
+שקדים (30 גרם)|175
+אגוזי מלך (30 גרם)|195
+חמאת בוטנים (כף)|95
+במבה (25 גרם)|135
+שוקולד (4 קוביות)|110
+גלידה (כדור)|140
+קפה הפוך|120
+קפה עם חלב|25
+קולה (פחית)|139
+מיץ תפוזים (כוס)|110
+בירה (חצי ליטר)|215
+יין (כוס)|125
+אבקת חלבון (סקופ)|120
+חטיף חלבון|200`.split('\n').map(l=>{const[n,p]=l.split('|');return{n,p:+p,q:1}});
+let cur=null;
+const mine=()=>{const m=new Map();for(const v of Object.values(S.e)){if(v.x||typeof v.n!=='string'||!(v.p>0)||!(v.q>0)||v.k<=0)continue;const o=m.get(v.n);
+ if(!o)m.set(v.n,{n:v.n,p:v.p,q:v.q,t:v.t,c:1});else{o.c++;if(v.t>o.t){o.t=v.t;o.p=v.p;o.q=v.q}}}return[...m.values()]};
+const fbtn=(f,txt,end)=>{const b=document.createElement('button'),s=document.createElement('span');b.append(txt,s);s.textContent=end;return b};
+function drawFood(){
+ $('food').hidden=!S.s.food;if(!S.s.food)return;
+ const top=S.s.fv==='top',M=mine().sort((a,b)=>top&&b.c-a.c||b.t-a.t).slice(0,5);
+ press('f-last',!top);press('f-top',top);$('fseg').hidden=!M.length;$('fseg').style.display=M.length?'':'none';
+ $('chips').replaceChildren(...M.map(f=>{const b=fbtn(f,f.n+(f.q!==1?' ×'+f.q:''),nf(Math.round(f.p*f.q)));b.onclick=()=>add(Math.round(f.p*f.q),{n:f.n,p:f.p,q:f.q});return b}));
+ drawP();
+}
+function drawP(){
+ $('fp').hidden=!cur;$('fq').hidden=!!cur;if(!cur)return;
+ const k=num($('fk').value);$('fn').textContent=cur.n;$('fc').textContent=cur.q;$('fa').textContent=(neg?'הורד ':'הוסף ')+(k?nf(Math.round(k*cur.q)):'');
+}
+const pick=f=>{cur={n:f.n,q:f.q||1};$('fk').value=f.p||'';$('fq').value='';suggest();drawP();if(!f.p)$('fk').focus()};
+function suggest(){
+ const q=$('fq').value.trim().replace(/\s+/g,' ');if(!q)return $('sug').replaceChildren();
+ const rk=n=>n===q?0:n.startsWith(q)?1:n.includes(' '+q)?2:3; // whole name, then name start, then word start
+ const M=mine().sort((a,b)=>b.c-a.c),have=new Set(M.map(f=>f.n)),hit=[...M,...FOODS.filter(f=>!have.has(f.n))].filter(f=>f.n.includes(q)).sort((a,b)=>rk(a.n)-rk(b.n)).slice(0,5);
+ const L=hit.map(f=>{const b=fbtn(f,f.n,nf(f.p));b.onclick=()=>pick({...f,q:1});return b});
+ if(!hit.some(f=>f.n===q)){const b=fbtn(0,'מאכל חדש: '+q,'');b.onclick=()=>pick({n:q});L.push(b)}
+ $('sug').replaceChildren(...L);
+}
+const addFood=()=>{const k=num($('fk').value);if(!k)return toast('יש להזין קלוריות למנה');const f={n:cur.n,p:k,q:cur.q};cur=null;$('fk').blur();add(Math.round(k*f.q),f)};
+$('fq').oninput=suggest;$('fq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('sug').firstChild?.click()}};
+$('fq').onfocus=$('fk').onfocus=()=>{$('toast').hidden=true};
+$('fk').oninput=drawP;$('fk').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addFood()}};
+$('fa').onclick=addFood;$('fa').onmousedown=e=>e.preventDefault();$('fx').onclick=()=>{cur=null;drawP()};
+$('f-more').onclick=()=>{cur.q=Math.min(20,cur.q+.5);drawP()};$('f-less').onclick=()=>{cur.q=Math.max(.5,cur.q-.5);drawP()};
+$('f-last').onclick=()=>setS({fv:'last'});$('f-top').onclick=()=>setS({fv:'top'});
+
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 
 function status(){$('save').textContent=localOk?'נשמר במכשיר. '+lastBk():'שימו לב: הדפדפן חוסם שמירה, והנתונים יימחקו בסגירה. ייתכן שזו גלישה פרטית.'}
@@ -261,7 +460,7 @@ $('b-file').onchange=async e=>{
  if(o?.app!=='kcal'||!o.e||typeof o.e!=='object')return void($('b-msg').textContent='זה לא קובץ גיבוי של האפליקציה. שום דבר לא השתנה.');
  const live=()=>Object.values(S.e).filter(v=>!v.x).length,was=live();
  mergeE(Object.fromEntries(Object.entries(o.e).filter(([,v])=>v&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&N(v.k)&&N(v.t))));if(okS(o.s))takeS(o.s);
- save();$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;S.s.quick.forEach((q,i)=>$('q'+i).value=q);
+ save();fill();
  const n=live()-was;$('b-msg').textContent=n>0?'השחזור הושלם. רישומים שנוספו: '+nf(n):'השחזור הושלם. כל הרישומים שבקובץ כבר היו כאן.';
 };
 let seen=today();
