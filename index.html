@@ -88,6 +88,7 @@ li.neg strong{color:var(--bad)}
 .tg input{appearance:none;width:48px;height:28px;border:0;border-radius:14px;padding:0;background:var(--mut);position:relative;flex:none;cursor:pointer}
 .tg input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);transition:inset-inline-start .15s}
 .tg input:checked{background:var(--brand)}.tg input:checked::after{inset-inline-start:23px}
+#quick[hidden],#qbox[hidden]{display:none}#quick[hidden]+#f{margin-top:10px}.h{font-size:18px;font-weight:600}
 #tgs{margin-block:4px 16px}
 .wf{display:flex;gap:8px;margin-block:10px}
 #w-svg{display:block;width:100%;height:150px;touch-action:pan-y}#w-svg text{font-size:13px;fill:var(--mut)}
@@ -151,7 +152,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--
 <label>גיל<input id="b-a" inputmode="numeric" maxlength="3" autocomplete="off"></label><label>אימונים בשבוע<select id="b-p"><option value="1.2">כמעט בלי</option><option value="1.375">1 עד 3</option><option value="1.55" selected>3 עד 5</option><option value="1.725">6 עד 7</option><option value="1.9">וגם עבודה פיזית</option></select></label></div>
 <p id="b-out" role="status"></p><small>הערכה לפי נוסחת Mifflin-St Jeor: חיטוב 20% מתחת לתחזוקה, מסה 10% מעליה. זו נקודת התחלה, לא ייעוץ רפואי. כדאי לעקוב אחרי המשקל שבועיים־שלושה ולכוון.</small>
 <button id="b-use" hidden>הגדרה כיעדים שלי</button></details>
-<h2>כפתורים מהירים</h2><small>כמות שחוזרת 3 פעמים ב־30 יום (בקירוב של 5%) מחליפה לבד את הכפתור הכי פחות שימושי. כפתור שהגדרתם כאן ידנית לא יוחלף.</small><div id="qs"></div>
+<label class="tg"><span class="h">כפתורי קלוריות מהירים</span><input type="checkbox" id="b-quick"></label><div id="qbox"><small>כמות שחוזרת 3 פעמים ב־30 יום (בקירוב של 5%) מחליפה לבד את הכפתור הכי פחות שימושי. כפתור שהגדרתם כאן ידנית לא יוחלף.</small><div id="qs"></div></div>
 <div id="tgs"><label class="tg"><span>הזנה לפי מאכלים</span><input type="checkbox" id="b-food"></label><label class="tg"><span>תזכורת שבועית לעדכון</span><input type="checkbox" id="b-rem"></label></div><h2>גיבוי לקובץ</h2><small>הקובץ כולל את כל הרישומים, המשקל, היעדים ונתוני הגוף. שחזור מוסיף מהקובץ את מה שחסר ולא מוחק כלום.</small><div class="two bk"><button id="b-save">שמירת גיבוי</button><button id="b-load">שחזור מקובץ</button></div><input type="file" id="b-file" hidden aria-label="קובץ גיבוי"><p id="b-msg" role="status"></p><button id="done">סיום</button></dialog>
 <dialog id="wd" aria-labelledby="w-t"><h2 id="w-t">מעקב משקל</h2>
 <div class="wf"><input id="w-in" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="משקל היום בק״ג" aria-label="משקל היום בקילוגרמים"><button id="w-add">שמירה</button></div>
@@ -193,6 +194,7 @@ function draw(){
  $('fill').style.width=Math.min(100,T/g.kcal*100)+'%';$('hero').classList.toggle('over',cut&&r<0);
  press('m-cut',cut);press('m-bulk',!cut);press('plus',!neg);press('minus',neg);
  $('entry').classList.toggle('minus',neg);$('go').textContent=neg?'הורד':'הוסף';
+ $('quick').hidden=$('qbox').hidden=S.s.noq===true;
  $('quick').innerHTML=S.s.quick.map(q=>`<button data-k="${+q}"><span class="n">${neg?'−':'+'}${nf(+q)}</span></button>`).join('');
  const w0=shift(d,-at(d).getDay()),W=[...Array(7)].map((_,i)=>{const x=shift(w0,i);return{x,t:sum(x),g:goal(x),n:of(x).length}});
  const top=Math.max(...W.map(w=>Math.max(w.t,w.g.kcal)))*1.05;
@@ -238,7 +240,7 @@ function add(k,food){
  const d=day();
  if(neg){k=-Math.min(k,Math.max(0,sum(d)));if(!k){neg=false;draw();return toast('אין קלוריות להוריד ביום הזה')}}
  const i=uid();S.e[i]={d,k,t:Date.now(),...food};neg=false;try{navigator.vibrate?.(12)}catch{}
- const L=!food&&k>0&&learn(k);
+ const L=!food&&k>0&&!S.s.noq&&learn(k);
  done(L?'נוספו '+nf(k)+'. כפתור '+nf(L.val)+' החליף את '+nf(L.old):k>0?'נוספו '+nf(k)+' קלוריות':'הורדו '+nf(k)+' קלוריות',()=>{S.e[i].x=1;L&&L.back()});
 }
 function setS(o){
@@ -259,10 +261,10 @@ $('plus').onclick=()=>{neg=false;draw()};$('minus').onclick=()=>{neg=!neg;draw()
 $('m-cut').onclick=()=>setMode('cut');$('m-bulk').onclick=()=>setMode('bulk');
 $('undo').onclick=()=>{const u=undo;undo=null;$('toast').hidden=true;if(u){u();save()}};
 const go=n=>{const x=shift(day(),n);sel=x>=today()?null:x;draw()};$('prev').onclick=()=>go(-7);$('next').onclick=()=>go(7);
-const fill=()=>{$('b-food').checked=!!S.s.food;$('b-rem').checked=S.s.rem!==false;$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;
+const fill=()=>{$('b-quick').checked=S.s.noq!==true;$('b-food').checked=!!S.s.food;$('b-rem').checked=S.s.rem!==false;$('t-cut').value=S.s.cut;$('t-bulk').value=S.s.bulk;
  $('qs').innerHTML=S.s.quick.map((q,i)=>`<input id="q${i}" inputmode="numeric" maxlength="4" value="${+q}" aria-label="כפתור מהיר ${i+1}">`).join('')};
 $('cog').onclick=()=>{fill();$('b-msg').textContent='';$('dlg').showModal();$('done').focus()};
-$('b-food').onchange=e=>setS({food:e.target.checked});$('b-rem').onchange=e=>setS({rem:e.target.checked});
+$('b-quick').onchange=e=>setS({noq:!e.target.checked});$('b-food').onchange=e=>setS({food:e.target.checked});$('b-rem').onchange=e=>setS({rem:e.target.checked});
 // Target calculator, folded inside settings.
 let sex='',plan=null;
 const dec=x=>Math.round(parseFloat(String(x).replace(',','.'))*10)/10||0;
