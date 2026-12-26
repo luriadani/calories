@@ -31,15 +31,16 @@ header{position:relative;background:var(--hero);color:#fff;overflow:hidden}
 header :focus-visible{outline-color:#fff}
 #fill{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:var(--fill);transition:width .3s,background .3s}
 header.over #fill{background:var(--over)}
-header .in{position:relative;padding-block:10px 20px}
+header .in{position:relative;padding-block:4px 12px}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin-bottom:4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 h1{font-size:17px;font-weight:500}
 .ic{width:44px;padding:0;display:grid;place-items:center;flex:none}
 .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ic:disabled{opacity:.3;cursor:default}
-#tot{font-size:clamp(68px,22vw,104px);font-weight:600;line-height:1;letter-spacing:-.03em}
-#of{font-size:17px;opacity:.9}
-#left{font-size:22px;font-weight:600;margin-top:6px}
+#tot{font-size:clamp(44px,13vw,58px);font-weight:600;line-height:1;letter-spacing:-.03em}
+#of{font-size:16px;opacity:.9}
+#left{font-size:19px;font-weight:600}
 .seg{display:flex;padding:3px;border-radius:12px;background:var(--soft)}
 .seg button{flex:1;font-weight:500}
 .seg [aria-pressed=true]{background:var(--brand);color:var(--onb)}
@@ -116,7 +117,7 @@ select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--
 </style></head><body>
 <header id="hero"><div id="fill"></div><div class="in">
 <div class="row"><h1 id="date"></h1><div style="display:flex"><button class="ic" id="wbtn" aria-label="מעקב משקל"><svg viewBox="0 0 24 24"><path d="M4 5v15h16M8 14l4-4 3 3 5-6"/></svg></button><button class="ic" id="cog" aria-label="הגדרות יעדים וכפתורים"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></div>
-<div id="tot" class="n">0</div><p id="of"></p>
+<div class="sum"><div id="tot" class="n">0</div><p id="of"></p></div>
 <div class="row"><p id="left"></p><div class="seg" style="flex:none" role="group" aria-label="מטרה"><button id="m-cut">חיטוב</button><button id="m-bulk">מסה</button></div></div>
 </div></header>
 <main>
